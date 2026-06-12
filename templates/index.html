@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>DreamForge AI — Image Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          "primary": "#d0bcff",
+          "on-primary": "#3c0091",
+          "primary-container": "#a078ff",
+          "secondary": "#bcc7de",
+          "tertiary": "#4cd7f6",
+          "surface": "#0b1326",
+          "on-surface": "#e5e2e1",
+          "on-surface-variant": "#cbc3d7",
+          "surface-container": "#131b2e",
+          "surface-container-high": "#2a2a2a",
+          "surface-container-highest": "#353534",
+          "surface-container-low": "#131b2e",
+          "surface-container-lowest": "#060e20",
+          "outline": "#958ea0",
+          "outline-variant": "#494454",
+          "error": "#ffb4ab",
+          "background": "#0b1326",
+          "on-background": "#e5e2e1",
+          "inverse-primary": "#6d3bd7",
+        },
+        spacing: {
+          "stack-sm": "8px", "stack-md": "20px", "stack-lg": "48px",
+          "gutter": "16px", "container-padding": "32px", "sidebar-width": "320px", "base": "4px",
+        },
+        fontFamily: {
+          "display-lg": ["Archivo Narrow"], "headline-md": ["Archivo Narrow"],
+          "body-base": ["Inter"], "body-sm": ["Inter"],
+          "label-mono": ["JetBrains Mono"], "label-mono-sm": ["JetBrains Mono"],
+        },
+        fontSize: {
+          "display-lg": ["48px", { lineHeight:"1.1", letterSpacing:"-0.02em", fontWeight:"700" }],
+          "headline-md": ["24px", { lineHeight:"1.2", letterSpacing:"0.05em", fontWeight:"600" }],
+          "body-base": ["16px", { lineHeight:"1.6", letterSpacing:"0", fontWeight:"400" }],
+          "body-sm": ["14px", { lineHeight:"1.5", letterSpacing:"0", fontWeight:"400" }],
+          "label-mono": ["12px", { lineHeight:"1", letterSpacing:"0.1em", fontWeight:"500" }],
+          "label-mono-sm": ["10px", { lineHeight:"1", letterSpacing:"0.05em", fontWeight:"400" }],
+        }
+      }
+    }
+  }
+</script>
+<style>
+  :root { --spring-easing: cubic-bezier(0.175, 0.885, 0.32, 1.275); --glow-color: rgba(139,92,246,0.4); }
+  body { background-color: #0b1326; }
+  @keyframes aurora { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+  .aurora-bg { background: linear-gradient(-45deg,#8b5cf6,#06b6d4,#f43f5e,#8b5cf6); background-size:400% 400%; animation:aurora 20s ease infinite; }
+  .glow-active { box-shadow:0 0 15px rgba(139,92,246,0.3); border:1px solid rgba(139,92,246,0.5); }
+  .electric-violet-glow { box-shadow:0 0 20px rgba(139,92,246,0.4); }
+  .forge-button { background:rgba(139,92,246,0.2); backdrop-filter:blur(8px); border:1px solid rgba(139,92,246,0.5); box-shadow:inset 0 0 20px rgba(139,92,246,0.6); color:white; position:relative; overflow:hidden; }
+  .forge-button:hover { box-shadow:inset 0 0 30px rgba(139,92,246,0.8),0 0 15px rgba(139,92,246,0.4); }
+  .forge-button:disabled { opacity:0.5; cursor:not-allowed; }
+  .custom-scrollbar::-webkit-scrollbar { width:4px; }
+  .custom-scrollbar::-webkit-scrollbar-track { background:transparent; }
+  .custom-scrollbar::-webkit-scrollbar-thumb { background-color:#494454; border-radius:4px; }
+  .input-glow:focus { border-bottom-color:#8B5CF6; box-shadow:0 4px 15px -3px rgba(139,92,246,0.2); }
+  @media (prefers-reduced-motion: reduce) { *{ animation-duration:0.01ms!important; animation-iteration-count:1!important; transition-duration:0.01ms!important; scroll-behavior:auto!important; } }
+  .magnetic-btn { position:relative; transition:transform 0.3s var(--spring-easing),box-shadow 0.3s ease; z-index:1; overflow:hidden; }
+  .magnetic-btn::before { content:''; position:absolute; inset:-2px; border-radius:inherit; background:transparent; box-shadow:0 0 0 0 transparent; transition:box-shadow 0.3s ease,opacity 0.3s ease; opacity:0; z-index:-1; pointer-events:none; }
+  .magnetic-btn:hover { z-index:10; }
+  .magnetic-btn:hover::before { opacity:1; box-shadow:0 0 20px 5px var(--glow-color); animation:pulse-glow 2s infinite alternate; }
+  @keyframes pulse-glow { from{box-shadow:0 0 10px 2px var(--glow-color)} to{box-shadow:0 0 25px 8px var(--glow-color)} }
+  .shimmer-btn { position:relative; overflow:hidden; }
+  .shimmer-btn::after { content:''; position:absolute; top:0; left:-100%; width:50%; height:100%; background:linear-gradient(to right,transparent,rgba(255,255,255,0.4),transparent); transform:skewX(-20deg); transition:all 0.5s ease; }
+  .shimmer-btn:hover::after { animation:shimmer 1s ease-in-out infinite; }
+  @keyframes shimmer { 0%{left:-100%} 100%{left:200%} }
+  .custom-tooltip-wrapper { position:relative; overflow:visible!important; }
+  .custom-tooltip { position:absolute; bottom:100%; left:50%; transform:translateX(-50%) translateY(10px) scale(0.8); opacity:0; pointer-events:none; transition:all 0.4s var(--spring-easing); background:rgba(11,19,38,0.9); backdrop-filter:blur(8px); color:white; padding:6px 12px; border-radius:6px; font-size:12px; font-family:'JetBrains Mono',monospace; white-space:nowrap; z-index:100; margin-bottom:8px; border:1px solid rgba(255,255,255,0.1); box-shadow:0 4px 15px rgba(0,0,0,0.5); }
+  .custom-tooltip-wrapper:hover .custom-tooltip { opacity:1; transform:translateX(-50%) translateY(0) scale(1); }
+  #floating-toolbar { position:absolute; pointer-events:auto; opacity:0; transform:scale(0.9); transition:opacity 0.2s ease,transform 0.2s var(--spring-easing); z-index:30; }
+  #floating-toolbar.active { opacity:1; transform:scale(1); }
+  .ripple { position:absolute; border-radius:50%; transform:scale(0); animation:ripple-anim 600ms linear; background-color:rgba(139,92,246,0.6); pointer-events:none; z-index:0; }
+  @keyframes ripple-anim { to{transform:scale(4);opacity:0} }
+  #main-image-container { perspective:1000px; }
+  #image-frame { transform-style:preserve-3d; transition:transform 0.1s; cursor:grab; }
+  #image-frame:active { cursor:grabbing; }
+  #image-frame.reverting { transition:transform 0.6s var(--spring-easing); }
+  #canvas-mode-container { cursor:grab; }
+  #canvas-mode-container:active { cursor:grabbing; }
+  .canvas-card { position:absolute; cursor:grab; transition:box-shadow 0.3s ease; }
+  .canvas-card:active { cursor:grabbing; }
+  .canvas-card:hover { box-shadow:0 0 20px rgba(139,92,246,0.6); }
+
+  /* ── Progress border animation ── */
+  @keyframes border-travel {
+    0%   { clip-path: inset(0 100% 98% 0); }
+    25%  { clip-path: inset(0 0 98% 0); }
+    50%  { clip-path: inset(0 0 0 98%); }
+    75%  { clip-path: inset(98% 0 0 0); }
+    100% { clip-path: inset(0 100% 98% 0); }
+  }
+  .generating-border::after {
+    content:''; position:absolute; inset:-2px; border:2px solid #8b5cf6;
+    border-radius:inherit; pointer-events:none;
+    animation: border-travel 2s linear infinite;
+  }
+
+  /* ── Loading spinner ── */
+  .spinner { width:40px; height:40px; border:3px solid rgba(139,92,246,0.2); border-top-color:#8b5cf6; border-radius:50%; animation:spin 0.8s linear infinite; }
+  @keyframes spin { to{transform:rotate(360deg)} }
+
+  /* ── History item hover ── */
+  .history-item { transition:all 0.2s ease; }
+  .history-item:hover { border-color:rgba(139,92,246,0.5); box-shadow:0 0 12px rgba(139,92,246,0.2); }
+
+  /* ── Toast notifications ── */
+  #toast-container { position:fixed; bottom:24px; right:24px; z-index:9999; display:flex; flex-direction:column; gap:8px; }
+  .toast { background:rgba(11,19,38,0.95); backdrop-filter:blur(12px); border:1px solid rgba(255,255,255,0.1); color:white; padding:12px 20px; border-radius:8px; font-family:'JetBrains Mono',monospace; font-size:13px; transform:translateX(120%); transition:transform 0.3s var(--spring-easing); box-shadow:0 4px 24px rgba(0,0,0,0.5); max-width:340px; }
+  .toast.show { transform:translateX(0); }
+  .toast.success { border-left:3px solid #4cd7f6; }
+  .toast.error   { border-left:3px solid #ffb4ab; }
+  .toast.info    { border-left:3px solid #8b5cf6; }
+
+  /* ── Status badge ── */
+  .status-dot { width:8px; height:8px; border-radius:50%; display:inline-block; }
+  .status-dot.online  { background:#4cd7f6; box-shadow:0 0 6px #4cd7f6; }
+  .status-dot.offline { background:#ffb4ab; box-shadow:0 0 6px #ffb4ab; }
+  .status-dot.loading { background:#d0bcff; animation:pulse 1s ease-in-out infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+  /* ── Dimension selector ── */
+  .dim-btn { border:1px solid rgba(255,255,255,0.1); background:transparent; color:#9ca3af; padding:4px 10px; font-family:'JetBrains Mono',monospace; font-size:11px; cursor:pointer; transition:all 0.2s; }
+  .dim-btn:hover { border-color:rgba(139,92,246,0.5); color:white; }
+  .dim-btn.active { border-color:#8b5cf6; background:rgba(139,92,246,0.15); color:white; box-shadow:0 0 8px rgba(139,92,246,0.2); }
+
+  /* ── Batch count selector ── */
+  .batch-btn { width:32px; height:32px; border:1px solid rgba(255,255,255,0.1); background:transparent; color:#9ca3af; font-family:'JetBrains Mono',monospace; font-size:13px; cursor:pointer; transition:all 0.2s; display:flex; align-items:center; justify-content:center; }
+  .batch-btn:hover { border-color:rgba(139,92,246,0.5); color:white; }
+  .batch-btn.active { border-color:#8b5cf6; background:rgba(139,92,246,0.15); color:white; }
+
+  /* ── Image overlay controls ── */
+  .img-action-btn { background:rgba(0,0,0,0.6); backdrop-filter:blur(8px); border:1px solid rgba(255,255,255,0.15); color:white; padding:6px 12px; font-family:'JetBrains Mono',monospace; font-size:11px; cursor:pointer; transition:all 0.2s; display:flex; align-items:center; gap:4px; }
+  .img-action-btn:hover { background:rgba(139,92,246,0.3); border-color:rgba(139,92,246,0.5); }
+
+  /* ── Zoom ── */
+  #zoomed-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.9); z-index:200; display:none; align-items:center; justify-content:center; }
+  #zoomed-overlay.active { display:flex; }
+  #zoomed-img { max-width:90vw; max-height:90vh; object-fit:contain; border:1px solid rgba(139,92,246,0.4); box-shadow:0 0 40px rgba(139,92,246,0.3); }
+
+  /* ── Model selector dropdown ── */
+  select option { background:#131b2e; color:#e5e2e1; }
+</style>
+</head>
+<body class="text-on-background font-body-base h-screen flex flex-col overflow-hidden aurora-bg">
+
+<!-- Particle Canvas -->
+<canvas class="fixed inset-0 pointer-events-none" id="particle-canvas" style="z-index:0;"></canvas>
+
+<!-- Zoomed Image Overlay -->
+<div id="zoomed-overlay" onclick="closeZoom()">
+  <img id="zoomed-img" src="" alt="Zoomed"/>
+  <button onclick="closeZoom()" style="position:absolute;top:20px;right:24px;background:rgba(0,0,0,0.6);border:1px solid rgba(255,255,255,0.2);color:white;padding:8px 16px;font-family:'JetBrains Mono',monospace;font-size:13px;cursor:pointer;">✕ CLOSE</button>
+  <button id="zoom-download-btn" onclick="downloadZoomed()" style="position:absolute;bottom:24px;right:24px;" class="img-action-btn">
+    <span class="material-symbols-outlined" style="font-size:16px;">download</span> DOWNLOAD
+  </button>
+</div>
+
+<!-- Toast Container -->
+<div id="toast-container"></div>
+
+<!-- ── Top Nav ── -->
+<nav class="bg-surface/40 backdrop-blur-xl text-primary font-headline-md text-headline-md fixed top-0 w-full z-50 border-b border-white/10 flex justify-between items-center px-container-padding h-16">
+  <div class="flex items-center gap-gutter">
+    <span style="font-size:28px;">🔮</span>
+    <span class="font-display-lg text-[28px] text-white font-bold tracking-tighter">DreamForge AI</span>
+  </div>
+  <div class="hidden md:flex items-center gap-stack-lg">
+    <ul class="flex gap-gutter">
+      <li class="custom-tooltip-wrapper magnetic-btn rounded-md">
+        <a class="text-white font-bold border-b-2 border-primary pb-1 inline-block px-2" href="#">Lab</a>
+        <div class="custom-tooltip">Workspace</div>
+      </li>
+      <li class="custom-tooltip-wrapper magnetic-btn rounded-md">
+        <a class="text-gray-400 font-body-base hover:text-white transition-colors duration-200 pb-1 inline-block px-2" href="#" onclick="showToast('Models library — coming soon!','info');return false;">Models</a>
+        <div class="custom-tooltip">Model Library</div>
+      </li>
+      <li class="custom-tooltip-wrapper magnetic-btn rounded-md">
+        <a class="text-gray-400 font-body-base hover:text-white transition-colors duration-200 pb-1 inline-block px-2" href="#" onclick="showToast('Community gallery — coming soon!','info');return false;">Community</a>
+        <div class="custom-tooltip">Explore</div>
+      </li>
+    </ul>
+  </div>
+  <div class="flex items-center gap-stack-md">
+    <!-- Status Indicator -->
+    <div class="hidden md:flex items-center gap-2 bg-surface-container/50 backdrop-blur-sm px-3 py-1 rounded border border-white/10">
+      <span class="status-dot loading" id="status-dot"></span>
+      <span class="font-label-mono text-label-mono text-gray-400" id="status-text">Connecting…</span>
+    </div>
+    <!-- Model Select -->
+    <div class="hidden md:flex items-center bg-surface-container/50 backdrop-blur-sm px-3 py-1 rounded border border-white/10 magnetic-btn">
+      <span class="font-label-mono text-label-mono text-gray-400 mr-2">Model:</span>
+      <select id="model-select" class="bg-transparent text-white font-label-mono text-label-mono border-none focus:ring-0 p-0 cursor-pointer">
+        <option value="runwayml/stable-diffusion-v1-5">SD v1.5</option>
+        <option value="stabilityai/stable-diffusion-2-1">SD v2.1</option>
+        <option value="dreamlike-art/dreamlike-photoreal-2.0">Dreamlike Photo</option>
+      </select>
+    </div>
+    <button aria-label="canvas mode" class="text-gray-400 hover:text-white transition-colors duration-200 magnetic-btn p-1 rounded-full custom-tooltip-wrapper" id="canvas-mode-toggle">
+      <span class="material-symbols-outlined">polyline</span>
+      <div class="custom-tooltip">Canvas Mode</div>
+    </button>
+    <button aria-label="notifications" class="text-gray-400 hover:text-white transition-colors duration-200 magnetic-btn p-1 rounded-full custom-tooltip-wrapper" onclick="showToast('No new notifications','info')">
+      <span class="material-symbols-outlined">notifications</span>
+      <div class="custom-tooltip">Alerts</div>
+    </button>
+    <button aria-label="settings" class="text-gray-400 hover:text-white transition-colors duration-200 magnetic-btn p-1 rounded-full custom-tooltip-wrapper" onclick="showToast('Settings panel — coming soon!','info')">
+      <span class="material-symbols-outlined">settings</span>
+      <div class="custom-tooltip">Preferences</div>
+    </button>
+    <div class="h-8 w-8 rounded-full bg-surface-container-highest border border-white/10 flex items-center justify-center overflow-hidden cursor-pointer magnetic-btn custom-tooltip-wrapper" style="font-size:20px;">
+      🧑‍🎨
+      <div class="custom-tooltip">Profile</div>
+    </div>
+  </div>
+</nav>
+
+<!-- ── Main Layout ── -->
+<main class="flex-1 flex pt-16 overflow-hidden relative z-10">
+
+  <!-- ══ LEFT SIDEBAR — Forge Controls ══ -->
+  <aside class="bg-surface/40 backdrop-blur-xl text-primary font-label-mono text-label-mono border-r border-white/10 hidden md:flex flex-col p-gutter gap-stack-md w-sidebar-width h-full flex-shrink-0 z-40 relative">
+    <div class="flex items-center gap-3 px-2 mb-2 border-b border-white/10 pb-4">
+      <span style="font-size:22px;">⚙️</span>
+      <div>
+        <h2 class="font-headline-md text-headline-md text-white font-bold">Forge Controls</h2>
+        <p class="font-label-mono-sm text-label-mono-sm text-gray-400" id="engine-label">v1.5 Engine</p>
+      </div>
+    </div>
+
+    <!-- Scrollable Controls -->
+    <div class="flex-1 overflow-y-auto custom-scrollbar pr-2 flex flex-col gap-5">
+
+      <!-- Your Prompt -->
+      <div class="flex flex-col gap-2">
+        <label class="text-gray-400 uppercase font-label-mono text-label-mono-sm tracking-widest">Your Prompt</label>
+        <textarea id="prompt-input" class="w-full bg-surface/20 backdrop-blur-sm border-0 border-b-2 border-white/10 text-white font-body-sm text-body-sm p-3 h-28 resize-none input-glow transition-all duration-200 placeholder-gray-500 focus:ring-0 focus:border-primary" placeholder="Describe your vision…"></textarea>
+        <div class="flex gap-2 flex-wrap" id="style-chips">
+          <button onclick="appendStyle('cinematic')" class="dim-btn text-[10px] px-2 py-1">cinematic</button>
+          <button onclick="appendStyle('photorealistic')" class="dim-btn text-[10px] px-2 py-1">photorealistic</button>
+          <button onclick="appendStyle('anime')" class="dim-btn text-[10px] px-2 py-1">anime</button>
+          <button onclick="appendStyle('oil painting')" class="dim-btn text-[10px] px-2 py-1">oil painting</button>
+          <button onclick="appendStyle('8k ultra detailed')" class="dim-btn text-[10px] px-2 py-1">8k</button>
+          <button onclick="appendStyle('Studio Ghibli')" class="dim-btn text-[10px] px-2 py-1">Ghibli</button>
+        </div>
+      </div>
+
+      <!-- Negative Prompt -->
+      <div class="flex flex-col gap-2">
+        <label class="text-gray-400 uppercase font-label-mono text-label-mono-sm tracking-widest">Negative Prompt</label>
+        <textarea id="negative-prompt-input" class="w-full bg-surface/20 backdrop-blur-sm border-0 border-b-2 border-white/10 text-white font-body-sm text-body-sm p-3 h-16 resize-none transition-all duration-200 placeholder-gray-500 focus:ring-0 focus:border-error" placeholder="What to exclude…">blurry, low quality, deformed, ugly, disfigured, extra limbs, bad anatomy, watermark</textarea>
+      </div>
+
+      <!-- Dimensions -->
+      <div class="flex flex-col gap-2">
+        <label class="text-gray-400 uppercase font-label-mono text-label-mono-sm tracking-widest">Dimensions</label>
+        <div class="flex gap-1 flex-wrap" id="dim-buttons">
+          <button class="dim-btn active" data-w="512" data-h="512" onclick="selectDim(this)">512×512</button>
+          <button class="dim-btn" data-w="768" data-h="512" onclick="selectDim(this)">768×512</button>
+          <button class="dim-btn" data-w="512" data-h="768" onclick="selectDim(this)">512×768</button>
+          <button class="dim-btn" data-w="768" data-h="768" onclick="selectDim(this)">768×768</button>
+        </div>
+      </div>
+
+      <!-- Batch Count -->
+      <div class="flex flex-col gap-2">
+        <label class="text-gray-400 uppercase font-label-mono text-label-mono-sm tracking-widest">Batch Count</label>
+        <div class="flex gap-1" id="batch-buttons">
+          <button class="batch-btn active" data-n="1" onclick="selectBatch(this)">1</button>
+          <button class="batch-btn" data-n="2" onclick="selectBatch(this)">2</button>
+          <button class="batch-btn" data-n="3" onclick="selectBatch(this)">3</button>
+          <button class="batch-btn" data-n="4" onclick="selectBatch(this)">4</button>
+        </div>
+      </div>
+
+      <!-- Sliders -->
+      <div class="flex flex-col gap-4">
+        <!-- Steps -->
+        <div class="flex flex-col gap-2">
+          <div class="flex justify-between items-center">
+            <label class="text-gray-400 uppercase font-label-mono text-label-mono-sm tracking-widest">Steps</label>
+            <span class="text-white font-label-mono text-label-mono-sm" id="steps-val">20</span>
+          </div>
+          <input id="steps-slider" class="w-full h-1 bg-gradient-to-r from-surface-container-highest to-primary rounded-full appearance-none cursor-pointer accent-primary" max="50" min="1" type="range" value="20" oninput="document.getElementById('steps-val').textContent=this.value"/>
+        </div>
+        <!-- Guidance Scale -->
+        <div class="flex flex-col gap-2">
+          <div class="flex justify-between items-center">
+            <label class="text-gray-400 uppercase font-label-mono text-label-mono-sm tracking-widest">Guidance Scale</label>
+            <span class="text-white font-label-mono text-label-mono-sm" id="cfg-val">7.5</span>
+          </div>
+          <input id="cfg-slider" class="w-full h-1 bg-gradient-to-r from-surface-container-highest to-primary rounded-full appearance-none cursor-pointer accent-primary" max="20" min="1" step="0.1" type="range" value="7.5" oninput="document.getElementById('cfg-val').textContent=parseFloat(this.value).toFixed(1)"/>
+        </div>
+        <!-- Seed -->
+        <div class="flex flex-col gap-2">
+          <div class="flex justify-between items-center">
+            <div class="flex items-center gap-2">
+              <label class="text-gray-400 uppercase font-label-mono text-label-mono-sm tracking-widest">Seed</label>
+              <span class="material-symbols-outlined text-gray-400 text-[16px] cursor-pointer hover:text-white custom-tooltip-wrapper" onclick="randomizeSeed()">cached<div class="custom-tooltip">Randomize</div></span>
+            </div>
+            <span class="text-white font-label-mono text-label-mono-sm" id="seed-val">Random</span>
+          </div>
+          <input id="seed-slider" class="w-full h-1 bg-gradient-to-r from-surface-container-highest to-primary rounded-full appearance-none cursor-pointer accent-primary" max="999999" min="-1" type="range" value="-1" oninput="updateSeedDisplay(this.value)"/>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-col gap-3 mt-2">
+        <button id="generate-btn" onclick="startGeneration()" class="w-full forge-button font-label-mono text-label-mono font-bold py-4 rounded-full transition-all flex items-center justify-center gap-2 electric-violet-glow shimmer-btn magnetic-btn custom-tooltip-wrapper relative overflow-hidden">
+          <span class="material-symbols-outlined relative z-10" id="gen-icon">auto_fix_high</span>
+          <span class="relative z-10" id="gen-label">GENERATE</span>
+          <div class="custom-tooltip">Start Rendering</div>
+        </button>
+        <button onclick="surpriseMe()" class="w-full bg-white/5 hover:bg-white/10 text-white font-label-mono text-label-mono-sm py-2 rounded-lg transition-all flex items-center justify-center gap-2 border border-white/10 magnetic-btn custom-tooltip-wrapper relative overflow-hidden">
+          <span class="material-symbols-outlined text-[18px] relative z-10">casino</span>
+          <span class="relative z-10">SURPRISE ME</span>
+          <div class="custom-tooltip">Random Prompt</div>
+        </button>
+      </div>
+
+      <!-- Generation counter -->
+      <div class="text-center">
+        <span class="font-label-mono-sm text-label-mono-sm text-gray-500">Session total: <span id="session-count" class="text-primary">0</span> images</span>
+      </div>
+
+    </div>
+
+    <!-- Bottom Links -->
+    <div class="mt-2 flex flex-col gap-1 border-t border-white/10 pt-2">
+      <a href="https://huggingface.co/runwayml/stable-diffusion-v1-5" target="_blank" class="text-gray-400 hover:bg-white/5 rounded-lg hover:text-white transition-all duration-200 flex items-center gap-3 px-4 py-2 magnetic-btn">
+        <span class="material-symbols-outlined text-[16px]">menu_book</span><span>Model Docs</span>
+      </a>
+      <a href="https://github.com/huggingface/diffusers" target="_blank" class="text-gray-400 hover:bg-white/5 rounded-lg hover:text-white transition-all duration-200 flex items-center gap-3 px-4 py-2 magnetic-btn">
+        <span class="material-symbols-outlined text-[16px]">code</span><span>Diffusers</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- ══ CENTER WORKSPACE ══ -->
+  <section class="flex-1 flex flex-col p-container-padding relative bg-black/20 backdrop-blur-sm" id="center-workspace">
+    <!-- Grid BG -->
+    <div class="absolute inset-0 pointer-events-none opacity-20" style="background-image:linear-gradient(rgba(255,255,255,0.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.05) 1px,transparent 1px);background-size:64px 64px;"></div>
+
+    <!-- Default Workspace -->
+    <div class="flex-1 flex flex-col items-center justify-center w-full max-w-4xl mx-auto z-10 relative" id="default-workspace-content">
+
+      <!-- Main Image Container -->
+      <div class="relative group w-full max-w-2xl flex items-center justify-center" id="main-image-container">
+        <!-- Ambient glow -->
+        <div class="absolute inset-0 bg-primary/20 blur-3xl rounded-full opacity-50 group-hover:opacity-70 transition-opacity duration-700"></div>
+        <!-- Frame -->
+        <div class="relative w-full bg-white/5 backdrop-blur-xl border border-white/10 p-2 flex items-center justify-center electric-violet-glow transition-all duration-500 rounded-lg overflow-hidden" id="image-frame" style="aspect-ratio:1;">
+          <!-- Idle placeholder -->
+          <div id="img-placeholder" class="flex flex-col items-center justify-center w-full h-full text-center gap-4" style="min-height:300px;">
+            <div style="font-size:64px;opacity:0.3;">🔮</div>
+            <p class="font-label-mono text-label-mono text-gray-500 tracking-widest">AWAITING YOUR VISION</p>
+            <p class="font-body-sm text-body-sm text-gray-600">Enter a prompt and click GENERATE</p>
+          </div>
+          <!-- Loading state -->
+          <div id="img-loading" class="hidden flex flex-col items-center justify-center w-full h-full gap-4" style="min-height:300px;">
+            <div class="spinner"></div>
+            <p class="font-label-mono text-label-mono text-primary tracking-widest" id="loading-text">FORGING…</p>
+            <p class="font-body-sm text-body-sm text-gray-500" id="loading-step">Initialising pipeline…</p>
+          </div>
+          <!-- Generated image(s) -->
+          <div id="img-result" class="hidden w-full h-full relative">
+            <!-- Single image view -->
+            <div id="single-img-view">
+              <img id="main-generated-img" src="" alt="Generated" class="w-full h-full object-contain rounded pointer-events-none transition-transform duration-700"/>
+              <!-- Action overlay -->
+              <div class="absolute bottom-4 left-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-20 flex gap-2 justify-end flex-wrap">
+                <button class="img-action-btn" onclick="downloadCurrentImage()"><span class="material-symbols-outlined" style="font-size:14px;">download</span>SAVE</button>
+                <button class="img-action-btn" onclick="zoomImage()"><span class="material-symbols-outlined" style="font-size:14px;">zoom_in</span>ZOOM</button>
+                <button class="img-action-btn" onclick="copyPromptFromMeta()"><span class="material-symbols-outlined" style="font-size:14px;">content_copy</span>PROMPT</button>
+                <button class="img-action-btn" onclick="rerunWithSameSeed()"><span class="material-symbols-outlined" style="font-size:14px;">refresh</span>RERUN</button>
+              </div>
+            </div>
+            <!-- Batch grid -->
+            <div id="batch-img-view" class="hidden grid gap-2 w-full h-full" style="grid-template-columns:repeat(2,1fr);"></div>
+          </div>
+
+          <!-- Floating Toolbar -->
+          <div class="bg-black/40 backdrop-blur-md border border-white/20 rounded-full flex gap-1 p-1 shadow-xl" id="floating-toolbar">
+            <button class="p-2 text-white hover:bg-white/20 rounded-full transition-colors magnetic-btn custom-tooltip-wrapper" onclick="zoomImage()"><span class="material-symbols-outlined text-[20px] relative z-10">zoom_in</span><div class="custom-tooltip">Zoom</div></button>
+            <button class="p-2 text-white hover:bg-white/20 rounded-full transition-colors magnetic-btn custom-tooltip-wrapper" onclick="downloadCurrentImage()"><span class="material-symbols-outlined text-[20px] relative z-10">download</span><div class="custom-tooltip">Download</div></button>
+            <button class="p-2 text-white hover:bg-white/20 rounded-full transition-colors magnetic-btn custom-tooltip-wrapper" onclick="copyPromptFromMeta()"><span class="material-symbols-outlined text-[20px] relative z-10">content_copy</span><div class="custom-tooltip">Copy Prompt</div></button>
+            <button class="p-2 text-white hover:bg-white/20 rounded-full transition-colors magnetic-btn custom-tooltip-wrapper" onclick="rerunWithSameSeed()"><span class="material-symbols-outlined text-[20px] relative z-10">refresh</span><div class="custom-tooltip">Rerun</div></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Metadata -->
+      <div class="mt-6 flex flex-col items-center text-center gap-2 max-w-2xl w-full">
+        <h3 class="font-label-mono text-label-mono text-white tracking-widest uppercase font-bold" id="meta-title">Awaiting Generation</h3>
+        <p class="font-body-sm text-body-sm text-gray-400 max-w-xl" id="meta-prompt">Your generated image prompt will appear here.</p>
+        <div class="flex gap-4 mt-1" id="meta-tags" style="display:none!important;">
+          <span class="font-label-mono-sm text-label-mono-sm text-gray-500" id="meta-seed"></span>
+          <span class="font-label-mono-sm text-label-mono-sm text-gray-500" id="meta-steps"></span>
+          <span class="font-label-mono-sm text-label-mono-sm text-gray-500" id="meta-cfg"></span>
+          <span class="font-label-mono-sm text-label-mono-sm text-gray-500" id="meta-dims"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Canvas Mode Overlay -->
+    <div class="absolute inset-0 bg-[#0b1326] z-30 hidden overflow-hidden backdrop-blur-xl bg-opacity-90" id="canvas-mode-container">
+      <div class="absolute top-4 left-1/2 -translate-x-1/2 font-label-mono text-label-mono text-gray-400 tracking-widest">CANVAS MODE — drag cards to arrange</div>
+      <svg class="absolute inset-0 w-full h-full pointer-events-none z-0" id="canvas-connections"></svg>
+      <div class="relative w-full h-full z-10" id="canvas-content">
+        <!-- Canvas cards injected dynamically -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ RIGHT PANEL — History ══ -->
+  <aside class="w-sidebar-width bg-surface/40 backdrop-blur-xl border-l border-white/10 flex flex-col p-gutter hidden lg:flex flex-shrink-0 z-40">
+    <div class="flex items-center justify-between mb-4 pb-4 border-b border-white/10">
+      <h3 class="font-headline-md text-headline-md text-white font-bold">History</h3>
+      <div class="flex gap-2">
+        <button onclick="loadHistory()" class="text-gray-400 hover:text-white transition-colors magnetic-btn p-1 rounded-full custom-tooltip-wrapper">
+          <span class="material-symbols-outlined relative z-10">refresh</span><div class="custom-tooltip">Refresh</div>
+        </button>
+        <button onclick="clearHistory()" class="text-gray-400 hover:text-white transition-colors magnetic-btn p-1 rounded-full custom-tooltip-wrapper">
+          <span class="material-symbols-outlined relative z-10">delete_sweep</span><div class="custom-tooltip">Clear All</div>
+        </button>
+      </div>
+    </div>
+    <div class="flex-1 overflow-y-auto custom-scrollbar pr-1 flex flex-col gap-3" id="history-list">
+      <div class="text-center text-gray-600 font-label-mono text-label-mono-sm mt-8">No history yet.<br>Generate your first image!</div>
+    </div>
+    <div class="mt-4 pt-4 border-t border-white/10 text-center">
+      <button onclick="loadHistory()" class="text-label-mono text-gray-400 hover:text-white transition-colors underline decoration-dotted underline-offset-4 magnetic-btn">
+        <span class="relative z-10">REFRESH HISTORY</span>
+      </button>
+    </div>
+  </aside>
+
+</main>
+
+<script>
+// ══════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════
+const state = {
+  generating: false,
+  sessionCount: 0,
+  currentImages: [],       // [{id, url, seed, timestamp}]
+  currentMeta: {},
+  selectedDim: { w: 512, h: 512 },
+  selectedBatch: 1,
+  activeSeed: -1,
+  canvasActive: false,
+  canvasNodes: [],          // for canvas mode
+};
+
+// ══════════════════════════════════════════════
+//  TOAST NOTIFICATIONS
+// ══════════════════════════════════════════════
+function showToast(msg, type='info') {
+  const container = document.getElementById('toast-container');
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.textContent = msg;
+  container.appendChild(toast);
+  requestAnimationFrame(() => { toast.classList.add('show'); });
+  setTimeout(() => {
+    toast.classList.remove('show');
+    setTimeout(() => toast.remove(), 400);
+  }, 3500);
+}
+
+// ══════════════════════════════════════════════
+//  STATUS CHECK
+// ══════════════════════════════════════════════
+async function checkStatus() {
+  const dot  = document.getElementById('status-dot');
+  const text = document.getElementById('status-text');
+  dot.className = 'status-dot loading';
+  text.textContent = 'Connecting…';
+  try {
+    const res  = await fetch('/api/status');
+    const data = await res.json();
+    dot.className  = 'status-dot online';
+    text.textContent = data.gpu_available ? `GPU: ${data.device}` : 'CPU Mode';
+    document.getElementById('engine-label').textContent = data.model_loaded ? 'Model Ready ✓' : 'Model Standby';
+    return true;
+  } catch {
+    dot.className  = 'status-dot offline';
+    text.textContent = 'Backend Offline';
+    return false;
+  }
+}
+
+// ══════════════════════════════════════════════
+//  CONTROLS
+// ══════════════════════════════════════════════
+function selectDim(btn) {
+  document.querySelectorAll('#dim-buttons .dim-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  state.selectedDim = { w: parseInt(btn.dataset.w), h: parseInt(btn.dataset.h) };
+  // Update image-frame aspect ratio
+  document.getElementById('image-frame').style.aspectRatio = `${state.selectedDim.w}/${state.selectedDim.h}`;
+}
+
+function selectBatch(btn) {
+  document.querySelectorAll('#batch-buttons .batch-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  state.selectedBatch = parseInt(btn.dataset.n);
+}
+
+function randomizeSeed() {
+  const seed = Math.floor(Math.random() * 999999);
+  document.getElementById('seed-slider').value = seed;
+  updateSeedDisplay(seed);
+}
+
+function updateSeedDisplay(val) {
+  const v = parseInt(val);
+  state.activeSeed = v;
+  document.getElementById('seed-val').textContent = v < 0 ? 'Random' : v;
+}
+
+function appendStyle(style) {
+  const t = document.getElementById('prompt-input');
+  const v = t.value.trim();
+  t.value = v ? `${v}, ${style}` : style;
+  t.focus();
+}
+
+async function surpriseMe() {
+  try {
+    const res  = await fetch('/api/random_prompt');
+    const data = await res.json();
+    document.getElementById('prompt-input').value = data.prompt;
+    showToast('✨ Surprise prompt loaded!', 'success');
+  } catch {
+    showToast('Could not fetch random prompt — is the backend running?', 'error');
+  }
+}
+
+// ══════════════════════════════════════════════
+//  GENERATION
+// ══════════════════════════════════════════════
+function setGenerating(on) {
+  state.generating = on;
+  const btn   = document.getElementById('generate-btn');
+  const icon  = document.getElementById('gen-icon');
+  const label = document.getElementById('gen-label');
+  btn.disabled = on;
+  if (on) {
+    icon.textContent  = 'hourglass_top';
+    label.textContent = 'FORGING…';
+  } else {
+    icon.textContent  = 'auto_fix_high';
+    label.textContent = 'GENERATE';
+  }
+}
+
+function showLoading(show) {
+  document.getElementById('img-placeholder').classList.toggle('hidden', show || state.currentImages.length > 0);
+  document.getElementById('img-loading').classList.toggle('hidden', !show);
+  document.getElementById('img-result').classList.toggle('hidden', show || state.currentImages.length === 0);
+  if (show) document.getElementById('image-frame').classList.add('generating-border');
+  else      document.getElementById('image-frame').classList.remove('generating-border');
+}
+
+// Animate loading step messages
+const loadingMessages = [
+  'Initialising pipeline…', 'Loading scheduler…', 'Encoding text embeddings…',
+  'Running diffusion steps…', 'Applying guidance scale…', 'Decoding latents…',
+  'Post-processing image…', 'Almost done…',
+];
+let loadingInterval = null;
+function startLoadingAnimation() {
+  let i = 0;
+  loadingInterval = setInterval(() => {
+    document.getElementById('loading-step').textContent = loadingMessages[i % loadingMessages.length];
+    i++;
+  }, 1800);
+}
+function stopLoadingAnimation() {
+  clearInterval(loadingInterval);
+  loadingInterval = null;
+}
+
+async function startGeneration() {
+  if (state.generating) return;
+
+  const prompt = document.getElementById('prompt-input').value.trim();
+  if (!prompt) { showToast('Please enter a prompt!', 'error'); return; }
+
+  const negative = document.getElementById('negative-prompt-input').value.trim();
+  const steps    = parseInt(document.getElementById('steps-slider').value);
+  const cfg      = parseFloat(document.getElementById('cfg-slider').value);
+  const seed     = parseInt(document.getElementById('seed-slider').value);
+
+  setGenerating(true);
+  showLoading(true);
+  startLoadingAnimation();
+
+  const body = {
+    prompt, negative_prompt: negative,
+    steps, guidance_scale: cfg, seed,
+    width: state.selectedDim.w, height: state.selectedDim.h,
+    num_images: state.selectedBatch,
+  };
+
+  try {
+    const res  = await fetch('/api/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    const data = await res.json();
+
+    if (!res.ok || data.error) {
+      throw new Error(data.error || 'Generation failed');
+    }
+
+    state.currentImages = data.images;
+    state.currentMeta   = data.meta;
+    state.sessionCount += data.images.length;
+    document.getElementById('session-count').textContent = state.sessionCount;
+
+    stopLoadingAnimation();
+    showLoading(false);
+    displayImages(data.images, data.meta);
+    updateMeta(data.meta, data.images[0].seed);
+    addToCanvasMode(data.images);
+    showToast(`✅ ${data.images.length} image(s) generated!`, 'success');
+    loadHistory();
+
+  } catch (err) {
+    stopLoadingAnimation();
+    showLoading(false);
+    showToast(`❌ ${err.message}`, 'error');
+    // Show placeholder again
+    if (state.currentImages.length === 0) {
+      document.getElementById('img-placeholder').classList.remove('hidden');
+    }
+  } finally {
+    setGenerating(false);
+  }
+}
+
+function displayImages(images, meta) {
+  const resultDiv   = document.getElementById('img-result');
+  const singleView  = document.getElementById('single-img-view');
+  const batchView   = document.getElementById('batch-img-view');
+  resultDiv.classList.remove('hidden');
+
+  if (images.length === 1) {
+    singleView.classList.remove('hidden');
+    batchView.classList.add('hidden');
+    document.getElementById('main-generated-img').src = images[0].url;
+  } else {
+    singleView.classList.add('hidden');
+    batchView.classList.remove('hidden');
+    const cols = images.length <= 2 ? 2 : 2;
+    batchView.style.gridTemplateColumns = `repeat(${cols},1fr)`;
+    batchView.innerHTML = images.map((img, i) => `
+      <div class="relative group/batch overflow-hidden rounded border border-white/10 cursor-pointer" onclick="selectBatchImage(${i})">
+        <img src="${img.url}" class="w-full h-full object-cover" alt="Batch ${i+1}"/>
+        <div class="absolute bottom-0 inset-x-0 bg-black/60 backdrop-blur text-white text-[10px] p-1 font-label-mono border-t border-white/10 text-center">
+          SEED ${img.seed}
+        </div>
+      </div>`).join('');
+  }
+}
+
+function selectBatchImage(idx) {
+  // Expand a batch image to single view
+  const img = state.currentImages[idx];
+  document.getElementById('batch-img-view').classList.add('hidden');
+  document.getElementById('single-img-view').classList.remove('hidden');
+  document.getElementById('main-generated-img').src = img.url;
+  updateMeta(state.currentMeta, img.seed);
+}
+
+function updateMeta(meta, seed) {
+  document.getElementById('meta-title').textContent = `Generation #${state.sessionCount} — Complete`;
+  document.getElementById('meta-prompt').textContent = `"${meta.prompt}"`;
+  const tagsEl = document.getElementById('meta-tags');
+  tagsEl.style.removeProperty('display');
+  document.getElementById('meta-seed').textContent  = `SEED: ${seed}`;
+  document.getElementById('meta-steps').textContent = `STEPS: ${meta.steps}`;
+  document.getElementById('meta-cfg').textContent   = `CFG: ${meta.guidance_scale}`;
+  document.getElementById('meta-dims').textContent  = `${meta.width}×${meta.height}`;
+}
+
+// ══════════════════════════════════════════════
+//  IMAGE ACTIONS
+// ══════════════════════════════════════════════
+function downloadCurrentImage() {
+  if (!state.currentImages.length) { showToast('No image to download!', 'error'); return; }
+  const img = state.currentImages[0];
+  const a   = document.createElement('a');
+  a.href    = img.url;
+  a.download = `dreamforge_${img.id}.png`;
+  a.click();
+  showToast('Downloading…', 'success');
+}
+
+function zoomImage() {
+  if (!state.currentImages.length) return;
+  const src = document.getElementById('main-generated-img').src || state.currentImages[0].url;
+  document.getElementById('zoomed-img').src = src;
+  document.getElementById('zoomed-overlay').classList.add('active');
+}
+function closeZoom() {
+  document.getElementById('zoomed-overlay').classList.remove('active');
+}
+function downloadZoomed() {
+  const src = document.getElementById('zoomed-img').src;
+  const a   = document.createElement('a');
+  a.href    = src;
+  a.download = 'dreamforge_image.png';
+  a.click();
+}
+
+function copyPromptFromMeta() {
+  const p = state.currentMeta.prompt;
+  if (!p) { showToast('No prompt to copy!', 'error'); return; }
+  navigator.clipboard.writeText(p).then(() => showToast('Prompt copied!', 'success'));
+}
+
+function rerunWithSameSeed() {
+  if (!state.currentImages.length) return;
+  const seed = state.currentImages[0].seed;
+  document.getElementById('seed-slider').value = seed;
+  updateSeedDisplay(seed);
+  showToast(`Seed locked to ${seed}. Click GENERATE.`, 'info');
+}
+
+// ══════════════════════════════════════════════
+//  HISTORY PANEL
+// ══════════════════════════════════════════════
+async function loadHistory() {
+  try {
+    const res  = await fetch('/api/history');
+    const data = await res.json();
+    renderHistory(data.history);
+  } catch {
+    document.getElementById('history-list').innerHTML =
+      '<div class="text-center text-gray-600 font-label-mono text-label-mono-sm mt-8">Could not load history.</div>';
+  }
+}
+
+function renderHistory(items) {
+  const list = document.getElementById('history-list');
+  if (!items.length) {
+    list.innerHTML = '<div class="text-center text-gray-600 font-label-mono text-label-mono-sm mt-8">No history yet.<br>Generate your first image!</div>';
+    return;
+  }
+  list.innerHTML = items.map(item => `
+    <div class="history-item relative bg-surface/30 border border-white/10 rounded overflow-hidden cursor-pointer" onclick="previewHistoryItem('${item.url}','${item.id}')">
+      <img src="${item.url}" alt="History" class="w-full object-cover" style="height:100px;"/>
+      <div class="absolute bottom-0 inset-x-0 bg-black/70 backdrop-blur text-gray-300 font-label-mono-sm text-label-mono-sm px-2 py-1 flex justify-between items-center">
+        <span>${item.id}</span>
+        <div class="flex gap-1">
+          <button onclick="event.stopPropagation();downloadHistoryItem('${item.url}','${item.id}')" class="hover:text-primary transition-colors">
+            <span class="material-symbols-outlined text-[14px]">download</span>
+          </button>
+          <button onclick="event.stopPropagation();deleteHistoryItem('${item.id}',this)" class="hover:text-error transition-colors">
+            <span class="material-symbols-outlined text-[14px]">delete</span>
+          </button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function previewHistoryItem(url, id) {
+  document.getElementById('img-placeholder').classList.add('hidden');
+  document.getElementById('img-loading').classList.add('hidden');
+  document.getElementById('img-result').classList.remove('hidden');
+  document.getElementById('single-img-view').classList.remove('hidden');
+  document.getElementById('batch-img-view').classList.add('hidden');
+  document.getElementById('main-generated-img').src = url;
+  document.getElementById('meta-title').textContent = `History Preview — ${id}`;
+  document.getElementById('meta-prompt').textContent = 'Historical generation. Click GENERATE for a new image.';
+}
+
+function downloadHistoryItem(url, id) {
+  const a = document.createElement('a');
+  a.href = url; a.download = `dreamforge_${id}.png`; a.click();
+}
+
+async function deleteHistoryItem(id, btn) {
+  const res = await fetch(`/api/delete/${id}`, { method: 'DELETE' });
+  if (res.ok) {
+    btn.closest('.history-item').remove();
+    showToast('Image deleted.', 'info');
+  } else {
+    showToast('Could not delete image.', 'error');
+  }
+}
+
+async function clearHistory() {
+  const items = document.querySelectorAll('.history-item');
+  if (!items.length) return;
+  if (!confirm('Delete all history images?')) return;
+  // Delete them one by one
+  const ids = Array.from(items).map(el => el.querySelector('button:last-child').getAttribute('onclick').match(/'([^']+)'/)[1]);
+  await Promise.all(ids.map(id => fetch(`/api/delete/${id}`, { method:'DELETE' })));
+  loadHistory();
+  showToast('History cleared.', 'info');
+}
+
+// ══════════════════════════════════════════════
+//  CANVAS MODE
+// ══════════════════════════════════════════════
+function addToCanvasMode(images) {
+  const container = document.getElementById('canvas-content');
+  images.forEach((img, i) => {
+    const card = document.createElement('div');
+    const x = 20 + (state.canvasNodes.length % 3) * 280 + Math.random() * 40;
+    const y = 80 + Math.floor(state.canvasNodes.length / 3) * 300 + Math.random() * 40;
+    card.className = 'canvas-card absolute w-64 h-64 bg-surface rounded-lg border border-white/10 overflow-hidden shadow-2xl';
+    card.dataset.node = String(state.canvasNodes.length + 1);
+    card.style.left = `${x}px`;
+    card.style.top  = `${y}px`;
+    card.innerHTML = `
+      <img src="${img.url}" class="w-full h-full object-cover pointer-events-none" alt="Canvas"/>
+      <div class="absolute bottom-0 inset-x-0 bg-black/60 backdrop-blur text-white text-xs p-2 font-label-mono border-t border-white/10">
+        SEED ${img.seed}
+      </div>`;
+    enableCardDrag(card);
+    container.appendChild(card);
+    state.canvasNodes.push(card);
+  });
+  if (state.canvasActive) drawConnections();
+}
+
+function enableCardDrag(card) {
+  let dragging = false, ox = 0, oy = 0;
+  card.addEventListener('mousedown', e => {
+    if (e.target.tagName === 'IMG' || e.target.tagName === 'DIV') {
+      dragging = true;
+      ox = e.clientX - card.getBoundingClientRect().left;
+      oy = e.clientY - card.getBoundingClientRect().top;
+      card.style.zIndex = '100';
+      e.preventDefault();
+    }
+  });
+  window.addEventListener('mousemove', e => {
+    if (!dragging || !state.canvasActive) return;
+    const container = document.getElementById('canvas-mode-container').getBoundingClientRect();
+    card.style.left = `${e.clientX - container.left - ox}px`;
+    card.style.top  = `${e.clientY - container.top - oy}px`;
+    drawConnections();
+  });
+  window.addEventListener('mouseup', () => { if (dragging) { dragging = false; card.style.zIndex=''; } });
+}
+
+function drawConnections() {
+  const svg       = document.getElementById('canvas-connections');
+  const container = document.getElementById('canvas-mode-container').getBoundingClientRect();
+  svg.innerHTML   = '';
+  const nodes = state.canvasNodes;
+  if (nodes.length < 2) return;
+  const parent = nodes[0];
+  const pr     = parent.getBoundingClientRect();
+  const px     = pr.left + pr.width/2 - container.left;
+  const py     = pr.top  + pr.height/2 - container.top;
+  nodes.slice(1).forEach(node => {
+    const r  = node.getBoundingClientRect();
+    const cx = r.left + r.width/2 - container.left;
+    const cy = r.top  + r.height/2 - container.top;
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line.setAttribute('x1', px); line.setAttribute('y1', py);
+    line.setAttribute('x2', cx); line.setAttribute('y2', cy);
+    line.setAttribute('stroke', 'rgba(139,92,246,0.4)');
+    line.setAttribute('stroke-width', '2');
+    line.setAttribute('stroke-dasharray', '5,5');
+    svg.appendChild(line);
+  });
+}
+
+const canvasModeToggle   = document.getElementById('canvas-mode-toggle');
+const canvasModeContainer = document.getElementById('canvas-mode-container');
+const defaultWorkspace    = document.getElementById('default-workspace-content');
+
+canvasModeToggle.addEventListener('click', () => {
+  state.canvasActive = !state.canvasActive;
+  if (state.canvasActive) {
+    canvasModeContainer.classList.remove('hidden');
+    defaultWorkspace.classList.add('hidden');
+    canvasModeToggle.classList.add('text-primary');
+    canvasModeToggle.classList.remove('text-gray-400');
+    drawConnections();
+  } else {
+    canvasModeContainer.classList.add('hidden');
+    defaultWorkspace.classList.remove('hidden');
+    canvasModeToggle.classList.remove('text-primary');
+    canvasModeToggle.classList.add('text-gray-400');
+  }
+});
+
+// ══════════════════════════════════════════════
+//  INTERACTION EFFECTS (from original design)
+// ══════════════════════════════════════════════
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+if (!prefersReducedMotion) {
+  // Click Ripple
+  document.addEventListener('click', function(e) {
+    const btn = e.target.closest('.magnetic-btn, .forge-button, button, a');
+    if (!btn) return;
+    const rect = btn.getBoundingClientRect();
+    const ripple = document.createElement('span');
+    ripple.classList.add('ripple');
+    const d = Math.max(rect.width, rect.height);
+    ripple.style.width = ripple.style.height = `${d}px`;
+    ripple.style.left  = `${e.clientX - rect.left - d/2}px`;
+    ripple.style.top   = `${e.clientY - rect.top - d/2}px`;
+    if (getComputedStyle(btn).position === 'static') btn.style.position = 'relative';
+    btn.appendChild(ripple);
+    setTimeout(() => ripple.remove(), 600);
+  });
+
+  // Magnetic buttons
+  document.querySelectorAll('.magnetic-btn').forEach(btn => {
+    btn.addEventListener('mousemove', e => {
+      const r = btn.getBoundingClientRect();
+      const x = e.clientX - r.left - r.width/2;
+      const y = e.clientY - r.top - r.height/2;
+      btn.style.transform = `scale(1.05) translate(${x*0.15}px, ${y*0.15}px)`;
+    });
+    btn.addEventListener('mouseleave', () => { btn.style.transform = ''; });
+  });
+
+  // Floating toolbar on main image
+  const imgContainer    = document.getElementById('main-image-container');
+  const floatingToolbar = document.getElementById('floating-toolbar');
+  imgContainer.addEventListener('mousemove', e => {
+    const r  = imgContainer.getBoundingClientRect();
+    const x  = e.clientX - r.left + 15;
+    const y  = e.clientY - r.top + 15;
+    const mx = r.width  - floatingToolbar.offsetWidth  - 10;
+    const my = r.height - floatingToolbar.offsetHeight - 10;
+    floatingToolbar.style.left = `${Math.min(Math.max(x, 10), mx)}px`;
+    floatingToolbar.style.top  = `${Math.min(Math.max(y, 10), my)}px`;
+  });
+  imgContainer.addEventListener('mouseenter', () => floatingToolbar.classList.add('active'));
+  imgContainer.addEventListener('mouseleave', () => floatingToolbar.classList.remove('active'));
+  floatingToolbar.addEventListener('mouseenter', () => floatingToolbar.classList.add('active'));
+
+  // 3D tilt on image frame
+  const imageFrame = document.getElementById('image-frame');
+  let isDragging = false, startX, startY;
+  imageFrame.addEventListener('mousedown', e => {
+    if (e.target.closest('button')) return;
+    isDragging = true; startX = e.clientX; startY = e.clientY;
+    imageFrame.classList.remove('reverting');
+    e.preventDefault();
+  });
+  window.addEventListener('mousemove', e => {
+    if (!isDragging) return;
+    const rx = Math.max(-25, Math.min(25, -(e.clientY - startY) * 0.1));
+    const ry = Math.max(-25, Math.min(25,  (e.clientX - startX) * 0.1));
+    imageFrame.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg) scale3d(1.02,1.02,1.02)`;
+  });
+  window.addEventListener('mouseup', () => {
+    if (!isDragging) return;
+    isDragging = false;
+    imageFrame.classList.add('reverting');
+    imageFrame.style.transform = 'rotateX(0deg) rotateY(0deg) scale3d(1,1,1)';
+  });
+}
+
+// ══════════════════════════════════════════════
+//  KEYBOARD SHORTCUTS
+// ══════════════════════════════════════════════
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+    startGeneration();
+  }
+  if (e.key === 'Escape') {
+    closeZoom();
+  }
+});
+
+// ══════════════════════════════════════════════
+//  PARTICLE SYSTEM
+// ══════════════════════════════════════════════
+if (!prefersReducedMotion) {
+  const canvas = document.getElementById('particle-canvas');
+  const ctx    = canvas.getContext('2d');
+  let particles = [];
+  let mouse = { x: null, y: null, radius: 150 };
+
+  function resizeCanvas() {
+    canvas.width  = window.innerWidth;
+    canvas.height = window.innerHeight;
+    initParticles();
+  }
+  window.addEventListener('resize', resizeCanvas);
+  window.addEventListener('mousemove', e => { mouse.x = e.x; mouse.y = e.y; });
+  window.addEventListener('mouseout',  () => { mouse.x = mouse.y = undefined; });
+
+  class Particle {
+    constructor() {
+      this.x = this.baseX = Math.random() * canvas.width;
+      this.y = this.baseY = Math.random() * canvas.height;
+      this.size    = Math.random() * 1.5 + 0.5;
+      this.density = Math.random() * 30 + 1;
+      this.vx = this.vy = 0;
+    }
+    update() {
+      if (mouse.x !== undefined) {
+        const dx = mouse.x - this.x, dy = mouse.y - this.y;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        if (dist < mouse.radius) {
+          const force = (mouse.radius - dist) / mouse.radius;
+          const angle = Math.atan2(dy, dx);
+          this.vx -= Math.cos(angle) * force * this.density * 0.02;
+          this.vy -= Math.sin(angle) * force * this.density * 0.02;
+        }
+      }
+      this.vx += (this.baseX - this.x) * 0.03;
+      this.vy += (this.baseY - this.y) * 0.03;
+      this.vx *= 0.92; this.vy *= 0.92;
+      this.x += this.vx; this.y += this.vy;
+    }
+    draw() {
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(139,92,246,0.25)';
+      ctx.fill();
+    }
+  }
+  function initParticles() {
+    const count = Math.floor((canvas.width * canvas.height) / 15000);
+    particles = Array.from({ length: count }, () => new Particle());
+  }
+  function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => { p.update(); p.draw(); });
+    requestAnimationFrame(animate);
+  }
+  resizeCanvas();
+  animate();
+}
+
+// ══════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════
+(async () => {
+  await checkStatus();
+  await loadHistory();
+  // Recheck status every 30s
+  setInterval(checkStatus, 30000);
+})();
+</script>
+</body>
+</html>
